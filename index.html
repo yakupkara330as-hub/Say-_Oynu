@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YakupOffline Sayı Oyunu</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; text-align: center; padding-top: 50px; background-color: #eef2f3; }
+        .container { background: white; padding: 30px; border-radius: 15px; display: inline-block; box-shadow: 0 10px 25px rgba(0,0,0,0.1); max-width: 90%; }
+        h2 { color: #333; margin-bottom: 5px; }
+        .kanal-link { color: #ff0000; font-weight: bold; text-decoration: none; display: block; margin-bottom: 20px; font-size: 14px; }
+        input { padding: 12px; width: 80px; font-size: 18px; border: 2px solid #ddd; border-radius: 8px; outline: none; text-align: center; }
+        input:focus { border-color: #28a745; }
+        button { padding: 12px 25px; font-size: 16px; background-color: #28a745; color: white; border: none; border-radius: 8px; cursor: pointer; margin-left: 5px; transition: 0.3s; }
+        button:hover { background-color: #218838; transform: scale(1.05); }
+        #mesaj { margin-top: 25px; font-size: 18px; font-weight: bold; min-height: 50px; color: #555; }
+        .rekor-panel { background: #f8f9fa; padding: 10px; border-radius: 8px; margin-top: 15px; font-size: 13px; color: #666; border: 1px solid #eee; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Sayı Tahmin Oyunu</h2>
+    <a href="https://www.youtube.com/@YakupOffline" target="_blank" class="kanal-link">📺 YakupOffline YouTube Kanalı</a>
+    
+    <p>1 ile 100 arasında bir sayı tuttum!</p>
+    
+    <input type="number" id="tahminInput" placeholder="?" min="1" max="100">
+    <button onclick="kontrolEt()">Tahmin Et</button>
+
+    <div id="mesaj">Başlamak için bir sayı gir ve butona bas!</div>
+
+    <div class="rekor-panel">
+        🏆 En İyi Skor: <span id="rekorDeger">-</span> deneme
+    </div>
+</div>
+
+<script>
+    let hedefSayi = Math.floor(Math.random() * 100) + 1;
+    let denemeSayisi = 0;
+    let kalanHak = 10; 
+    let enIyiSkor = localStorage.getItem("rekor") || "-";
+
+    // Sayfa açıldığında rekoru ekrana yaz
+    document.getElementById("rekorDeger").innerText = enIyiSkor;
+
+    function kontrolEt() {
+        let tahminInput = document.getElementById("tahminInput");
+        let tahmin = tahminInput.value;
+        let mesajKutusu = document.getElementById("mesaj");
+        
+        if (tahmin === "" || tahmin < 1 || tahmin > 100) {
+            alert("Lütfen 1-100 arası geçerli bir sayı gir!");
+            return;
+        }
+
+        denemeSayisi++;
+        kalanHak--;
+
+        if (tahmin == hedefSayi) {
+            mesajKutusu.innerHTML = `🎉 TEBRİKLER! ${denemeSayisi}. denemede bildin! <br> <button onclick="location.reload()" style="margin-top:10px; background:#007bff">Tekrar Oyna</button>`;
+            mesajKutusu.style.color = "green";
+            
+            // Rekor güncelleme
+            if (enIyiSkor === "-" || denemeSayisi < enIyiSkor) {
+                localStorage.setItem("rekor", denemeSayisi);
+                document.getElementById("rekorDeger").innerText = denemeSayisi;
+                alert("MUHTEŞEM! Yeni rekor kırdın! 🏆");
+            }
+        } else if (kalanHak === 0) {
+            mesajKutusu.innerHTML = `💀 Hakların bitti! Sayı <b>${hedefSayi}</b> idi. <br> <button onclick="location.reload()" style="margin-top:10px; background:#dc3545">Yeniden Dene</button>`;
+            mesajKutusu.style.color = "red";
+        } else {
+            let yon = tahmin > hedefSayi ? "Daha KÜÇÜK 👇" : "Daha BÜYÜK 👆";
+            mesajKutusu.innerHTML = `${yon} <br> <small>Kalan Hak: ${kalanHak}</small>`;
+            mesajKutusu.style.color = tahmin > hedefSayi ? "#0056b3" : "#d39e00";
+        }
+
+        tahminInput.value = "";
+        tahminInput.focus();
+    }
+</script>
+
+</body>
+</html>
+
